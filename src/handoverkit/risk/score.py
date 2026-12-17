@@ -60,6 +60,15 @@ def _recency_factor(days_ago: float | None) -> float:
     return 1.0 if days_ago <= RECENCY_WINDOW_DAYS else 0.0
 
 
+def _validate_weights(weights: Mapping[str, float]) -> None:
+    if set(weights) != set(DEFAULT_WEIGHTS):
+        raise ValueError(f"weights must have exactly the components {sorted(DEFAULT_WEIGHTS)}")
+    if any(value < 0 for value in weights.values()):
+        raise ValueError("weights must be non-negative")
+    if abs(sum(weights.values()) - 1.0) > 1e-9:
+        raise ValueError("weights must sum to 1.0")
+
+
 def leaver_risk(
     leaver: str,
     file_shares: Mapping[str, Mapping[str, float]],
@@ -73,6 +82,7 @@ def leaver_risk(
     risk from their departure and is left out entirely — the report should
     not list files unrelated to the person who's leaving.
     """
+    _validate_weights(weights)
     rows: list[dict] = []
     for path, shares in file_shares.items():
         share = shares.get(leaver, 0.0)

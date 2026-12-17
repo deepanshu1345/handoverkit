@@ -3,6 +3,8 @@ synthetic ground-truth case (section 8: the sole owner of a cron script)."""
 
 from __future__ import annotations
 
+import pytest
+
 from handoverkit.risk.score import FileContext, bucket, leaver_risk
 
 
@@ -99,3 +101,22 @@ def test_custom_weights_change_which_component_dominates():
     rows = leaver_risk("bob", shares, context, weights=share_only)
 
     assert rows[0]["score"] == 100.0
+
+
+def test_weights_must_name_exactly_the_five_components():
+    with pytest.raises(ValueError):
+        leaver_risk("bob", {"a.py": {"bob": 1.0}}, {}, weights={"share": 1.0})
+
+
+def test_weights_must_sum_to_one():
+
+    bad = {"share": 0.1, "scarcity": 0.1, "recency": 0.1, "file_type": 0.1, "docs": 0.1}
+    with pytest.raises(ValueError):
+        leaver_risk("bob", {"a.py": {"bob": 1.0}}, {}, weights=bad)
+
+
+def test_weights_must_be_non_negative():
+
+    bad = {"share": 1.1, "scarcity": -0.1, "recency": 0.0, "file_type": 0.0, "docs": 0.0}
+    with pytest.raises(ValueError):
+        leaver_risk("bob", {"a.py": {"bob": 1.0}}, {}, weights=bad)
