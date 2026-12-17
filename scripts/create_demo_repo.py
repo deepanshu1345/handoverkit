@@ -27,6 +27,8 @@ def git(repo: Path, *args: str, author: str | None = None) -> None:
 
 def create_demo_repo(path: Path) -> None:
     """Create the fixture only in a new or empty directory, never overwrite data."""
+    if path.is_symlink():
+        raise ValueError(f"Refusing to write through a symbolic link: {path}")
     path = path.resolve()
     if path.exists() and (not path.is_dir() or any(path.iterdir())):
         raise ValueError(f"Refusing to modify non-empty path: {path}")
