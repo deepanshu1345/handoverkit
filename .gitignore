@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite3
+.env
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+collab/
+AGENTS.md
+CLAUDE.md

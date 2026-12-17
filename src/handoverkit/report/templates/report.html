@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Handover report</title>
+<style>body{font:16px system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#192638}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.6rem;border-bottom:1px solid #ccd5e1}p{line-height:1.5}.note{background:#f0f4fa;padding:1rem}</style></head>
+<body><h1>Handover report</h1>
+<p><strong>Repository:</strong> {{ report.repo }}<br><strong>Revision:</strong> {{ report.head_sha }}<br><strong>Person:</strong> {{ report.person }}<br><strong>Estimated truck factor:</strong> {{ report.truck_factor }}</p>
+<p class="note">Git authorship is only a proxy for knowledge. Reviews, pairing and uncommitted work are not measured.</p>
+<h2>Files to review</h2>
+{% if report.risks %}<table><thead><tr><th>File</th><th>Risk</th><th>Score</th></tr></thead><tbody>
+{% for item in report.risks %}<tr><td>{{ item.path }}</td><td>{{ item.bucket }}</td><td>{{ '%.1f' | format(item.score) }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>No matching file history was found for this person.</p>{% endif %}
+<h2>Handover checklist</h2><ul>
+{% for item in report.risks if item.bucket == 'High' %}<li>Walk through {{ item.path }} with a teammate and document how to operate and troubleshoot it.</li>{% else %}<li>Review ownership estimates and agree on handover tasks with the team.</li>{% endfor %}
+</ul></body></html>

@@ -1,0 +1,29 @@
+# Handover report
+
+- Repository: {{ report.repo }}
+- Revision: {{ report.head_sha }}
+- Person: {{ report.person }}
+- Estimated truck factor: {{ report.truck_factor }}
+
+Git authorship is only a proxy for knowledge. Reviews, pairing and uncommitted work are not measured.
+
+## Files to review
+
+{% if report.risks %}
+| File | Risk | Score |
+| --- | --- | ---: |
+{% for item in report.risks %}
+| {{ item.path | replace('|', '\\|') | replace('\n', ' ') }} | {{ item.bucket }} | {{ '%.1f' | format(item.score) }} |
+{% endfor %}
+{% else %}
+No matching file history was found for this person.
+{% endif %}
+
+## Handover checklist
+
+{% for item in report.risks if item.bucket == 'High' %}
+- [ ] Walk through `{{ item.path | replace('`', '') | replace('\n', ' ') }}` with a teammate.
+- [ ] Document how to operate and troubleshoot `{{ item.path | replace('`', '') | replace('\n', ' ') }}`.
+{% else %}
+- [ ] Review the ownership estimates and agree on any handover tasks with the team.
+{% endfor %}
