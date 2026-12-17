@@ -175,3 +175,22 @@ def test_since_narrows_the_history(tmp_path):
     commits = list(parse_log(repo, since="30 days ago"))
 
     assert [c.message for c in commits] == ["recent"]
+
+
+def test_a_unicode_filename_is_not_c_quoted(tmp_path):
+    """Without core.quotePath=false, git renders this as "caf\\303\\251.py"."""
+    repo = RepoBuilder(tmp_path / "r").commit("Bob", Write("café.py", "x\n"), message="add").build()
+
+    commits = list(parse_log(repo))
+
+    assert commits[0].files[0].path == "café.py"
+
+
+def test_authored_at_is_timezone_aware_utc(tmp_path):
+    repo = RepoBuilder(tmp_path / "r").commit("Bob", Write("a.py", "x\n")).build()
+
+    commits = list(parse_log(repo))
+
+    from datetime import UTC
+
+    assert commits[0].authored_at.tzinfo == UTC

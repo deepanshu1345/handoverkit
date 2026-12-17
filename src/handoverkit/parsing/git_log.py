@@ -15,7 +15,7 @@ from __future__ import annotations
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 _RECORD_SEP = "\x1e"
@@ -80,7 +80,7 @@ def _parse_stream(stream: Iterator[str]) -> Iterator[Commit]:
             sha=sha,
             author_name=name,
             author_email=email,
-            authored_at=datetime.fromisoformat(iso_date),
+            authored_at=datetime.fromisoformat(iso_date).astimezone(UTC),
             is_merge=len(parents.split()) > 1,
             message=message,
             files=files,
@@ -109,11 +109,19 @@ def parse_log(repo: Path, *, since: str | None = None) -> Iterator[Commit]:
     empty or (with `-m`) one diff per parent, neither of which attributes
     lines to one author the way a normal commit does, and the spec's
     knowledge score has no defined meaning for a merge's changes.
+
+    `core.quotePath=false` stops git from C-quoting non-ASCII path bytes, so
+    the same file doesn't show up as two different strings depending on
+    which commit touched it. A path containing a literal tab or newline is
+    still a known, undocumented-no-further gap for v1.
     """
     args = [
         "git",
+        "-c",
+        "core.quotePath=false",
         "log",
         "--no-merges",
+        "--find-renames",
         "--numstat",
         "--reverse",
         f"--format={_FORMAT}",
